@@ -1,0 +1,88 @@
+```groovy
+pipeline {
+
+    agent any
+
+    tools {
+
+        jdk 'JDK21'
+        maven 'Maven'
+    }
+
+    stages {
+
+        stage('Checkout') {
+
+            steps {
+
+                git branch: 'main',
+                url: 'YOUR_GITHUB_REPOSITORY_URL'
+            }
+        }
+
+        stage('Clean') {
+
+            steps {
+
+                bat 'mvn clean'
+            }
+        }
+
+        stage('Build') {
+
+            steps {
+
+                bat 'mvn compile'
+            }
+        }
+
+        stage('Execute Tests') {
+
+            steps {
+
+                bat 'mvn test'
+            }
+        }
+
+        stage('Publish Report') {
+
+            steps {
+
+                publishHTML([
+                    allowMissing: true,
+                    alwaysLinkToLastBuild: true,
+                    keepAll: true,
+                    reportDir: 'reports',
+                    reportFiles: 'ExtentReport.html',
+                    reportName: 'Extent Report'
+                ])
+            }
+        }
+    }
+
+    post {
+
+        always {
+
+            archiveArtifacts artifacts: 'screenshots/*.png',
+                             fingerprint: true
+
+            archiveArtifacts artifacts: 'reports/*.html',
+                             fingerprint: true
+
+            archiveArtifacts artifacts: 'logs/*.log',
+                             fingerprint: true
+        }
+
+        success {
+
+            echo 'Automation Execution Successful'
+        }
+
+        failure {
+
+            echo 'Automation Execution Failed'
+        }
+    }
+}
+```
